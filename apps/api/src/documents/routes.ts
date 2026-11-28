@@ -1,5 +1,3 @@
-import { mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
-import { isAbsolute, resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { Router } from 'express';
 import multer from 'multer';
@@ -10,8 +8,8 @@ import {
   documentVerifySchema,
   type DocumentDto,
 } from '@umu-hr/shared';
-import { config } from '../config.js';
 import { prisma } from '../db.js';
+import { storage } from '../storage/index.js';
 import { asyncRoute, badRequest, conflict, forbidden, notFound } from '../errors.js';
 import { sendPaginated } from '../http.js';
 import { requireAuth, requirePermission } from '../access/middleware.js';
@@ -23,9 +21,6 @@ import type { Request } from 'express';
 import type { Prisma } from '@prisma/client';
 
 const router = Router();
-const storageDir = isAbsolute(config.STORAGE_DIR)
-  ? config.STORAGE_DIR
-  : resolve(process.cwd(), config.STORAGE_DIR);
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_TYPES: Record<string, string> = {
   'application/pdf': '.pdf',
@@ -154,9 +149,8 @@ router.post(
       throw forbidden('This employee is outside your document access scope');
     }
 
-    await mkdir(storageDir, { recursive: true });
     const storageKey = `${randomUUID()}${ALLOWED_TYPES[file.mimetype]}`;
-    await writeFile(resolve(storageDir, storageKey), file.buffer, { flag: 'wx' });
+    await storage.put(storageKey, file.buffer);
 
     try {
       const document = await prisma.$transaction(async (tx) => {
@@ -202,7 +196,7 @@ router.post(
       });
       res.status(201).json(toDto(document));
     } catch (error) {
-      await unlink(resolve(storageDir, storageKey)).catch(() => undefined);
+      await storage.delete(storageKey);
       throw error;
     }
   }),
@@ -241,7 +235,7 @@ router.get(
       throw forbidden('Document is outside your access scope');
     }
 
-    const bytes = await readFile(resolve(storageDir, document.storageKey)).catch(() => null);
+    const bytes = await storage.get(document.storageKey);
     if (!bytes) throw notFound('Document file is missing from storage');
 
     await recordAudit({

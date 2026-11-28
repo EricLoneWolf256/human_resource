@@ -23,6 +23,12 @@ import PerformancePage from './pages/PerformancePage';
 import TrainingPage from './pages/TrainingPage';
 import CareerPage from './pages/CareerPage';
 import ReportsPage from './pages/ReportsPage';
+import NotificationPreferencesPage from './pages/NotificationPreferencesPage';
+import CompensationPage from './pages/CompensationPage';
+import AttendancePage from './pages/AttendancePage';
+import ExitPage from './pages/ExitPage';
+import AnalyticsPage from './pages/AnalyticsPage';
+import SsoPage from './pages/SsoPage';
 import NotFoundPage from './pages/NotFoundPage';
 
 function RequireAuth() {
@@ -64,6 +70,12 @@ export default function App() {
         <Route path="training" element={<TrainingPage />} />
         <Route path="career" element={<CareerPage />} />
         <Route path="reports" element={<ReportsPage />} />
+        <Route path="notification-preferences" element={<NotificationPreferencesPage />} />
+        <Route path="compensation" element={<CompensationPage />} />
+        <Route path="attendance" element={<AttendancePage />} />
+        <Route path="exit" element={<ExitPage />} />
+        <Route path="analytics" element={<AnalyticsPage />} />
+        <Route path="sso" element={<SsoPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

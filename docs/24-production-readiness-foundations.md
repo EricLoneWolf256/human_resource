@@ -55,20 +55,24 @@ The audit and scan steps are initially non-blocking because the current release 
 | MFA for privileged accounts | Implemented | TOTP enrolment, verification, recovery codes, login challenge and privileged-route enforcement; `REQUIRE_MFA_FOR_PRIVILEGED=true` in production |
 | HTTPS/TLS termination | Template implemented | `deploy/nginx.conf` redirects HTTP, terminates TLS and sets HSTS; certificate issuance/renewal remains an operations task |
 | Liveness/readiness and structured logs | Implemented | `/api/health/live`, `/api/health/ready`, JSON request/error/startup logs |
+| JWT key rotation | Implemented | Key IDs, active key and previous-key verification in `apps/api/src/auth/tokens.ts`; MFA recovery codes use a separate pepper |
 | Secret manager integration | Not implemented | Inject secrets at runtime; never use `.env` files in production |
-| Protected object storage | Not implemented | Replace `STORAGE_DIR` local filesystem with encrypted object storage |
+| Storage adapter and encryption foundation | Implemented | Local and AES-256-GCM encrypted local drivers in `apps/api/src/storage/index.ts` |
+| Protected object storage | Open | Add object-store driver, least-privilege credentials, versioning, lifecycle rules and malware scanning |
+| Metrics endpoint | Implemented | `/api/metrics` behind `METRICS_ENABLED`; counters and duration summary in `apps/api/src/metrics.ts` |
+| Alert rules and ownership | Open | Connect metrics to institutional monitoring and assign on-call ownership |
 | Advisories resolved or accepted | Open | Upgrade Zod/Prisma toolchain and re-run audit |
 | Data-protection/retention review | Draft only | Institutional approval still required |
 
 ## Go/no-go criteria for real data
 
-1. MFA is enforced for privileged roles and verified by tests.
-2. HTTPS is enforced end to end with HSTS and secure cookies.
-3. Secrets come from an approved secret manager; no local `.env` files are deployed.
-4. Private uploads use encrypted object storage with least-privilege credentials and lifecycle rules.
-5. Dependency and image scans are blocking and have no unresolved high/critical findings.
-6. A DPIA, lawful-basis register, retention schedule and breach procedure are approved by the institution.
-7. A restore drill has been repeated with checksum-verified backups and recorded in the test report.
-8. Monitoring, alerting and incident ownership are active.
+1. MFA is enforced for privileged roles and verified by tests. Pass.
+2. HTTPS is enforced end to end with HSTS and secure cookies. Template implemented; browser verification open.
+3. Secrets come from an approved secret manager; no local `.env` files are deployed. Open.
+4. Private uploads use encrypted object storage with least-privilege credentials and lifecycle rules. Storage adapter/encrypted local driver implemented; object-storage integration open.
+5. Dependency and image scans are blocking and have no unresolved high/critical findings. Open.
+6. A DPIA, lawful-basis register, retention schedule and breach procedure are approved by the institution. Open.
+7. A restore drill has been repeated with checksum-verified backups and recorded in the test report. Open.
+8. Monitoring, alerting and incident ownership are active. Metrics endpoint implemented; alerting and ownership open.
 
 Until all eight criteria pass, use only synthetic data.

@@ -24,6 +24,11 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/contracts', label: 'Contracts', permission: 'contract.view' },
   { to: '/onboarding', label: 'Onboarding', permission: 'onboarding.view' },
   { to: '/notifications', label: 'Notifications' },
+  { to: '/notification-preferences', label: 'Notification settings' },
+  { to: '/attendance', label: 'Attendance', permission: 'attendance.view' },
+  { to: '/compensation', label: 'Compensation', permission: 'compensation.view' },
+  { to: '/exit', label: 'Exit & assets', permission: 'exit.view' },
+  { to: '/analytics', label: 'Workforce analytics', permission: 'analytics.view' },
   { to: '/audit', label: 'Audit trail', permission: 'audit.view' },
   { to: '/access', label: 'Access control', permission: 'user.manage' },
   { to: '/delegations', label: 'Delegations', anyPermission: ['role.manage', 'access.delegate'] },
@@ -32,6 +37,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/training', label: 'Training', permission: 'training.view' },
   { to: '/career', label: 'Career & promotion', permission: 'career.view' },
   { to: '/reports', label: 'Reports & analytics', permission: 'report.view' },
+  { to: '/sso', label: 'SSO & deprovisioning', permission: 'sso.view' },
   { to: '/careers', label: 'Careers portal' },
 ];
 

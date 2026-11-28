@@ -1,6 +1,6 @@
 ﻿# University HR and Staff Management System
 
-Phase 5 hardening increment of the centralized HR and staff management platform for the university project. The repository includes the specification pack, Phase 4 handover documentation and Phase 5 readiness documentation in `docs/`, a Prisma-backed Express API with scoped reporting, and a responsive React web client.
+Phase 6 extension increment of the centralized HR and staff management platform for the university project. The repository includes the specification pack, Phase 4 handover documentation, Phase 5 readiness documentation and Phase 6 implementation status in `docs/`, a Prisma-backed Express API with scoped reporting, and a responsive React web client.
 
 ## Project direction
 
@@ -10,7 +10,7 @@ Phase 5 hardening increment of the centralized HR and staff management platform 
 - Granular RBAC with scope restrictions is enforced on every protected API route.
 - All records are new; no legacy HR application migration is assumed.
 
-## Implemented across Phases 1–5
+## Implemented across Phases 1–6
 
 - Authentication with access/refresh tokens, session revocation, login throttling, and password changes.
 - Role and scope assignment with effective role assignments, delegation, and audit logging.
@@ -26,6 +26,11 @@ Phase 5 hardening increment of the centralized HR and staff management platform 
 - TOTP MFA with one-time recovery codes, privileged-account enforcement, login challenge flow and enrolment UI.
 - Production config guardrails, secure reverse-proxy template, liveness/readiness probes, structured API logs and checksum-verified backups.
 - Per-user saved report presets with create, apply and delete flows.
+- Notification channel preferences, simulated delivery status tracking and administrator delivery visibility.
+- Compensation records, attendance exceptions, exit clearance tasks and asset returns with scoped permissions and audits.
+- Workforce forecast snapshots, succession plans, published-policy search and scheduled exports.
+- SSO connection configuration, identity links, deprovisioning rules and immediate session/link revocation.
+- JWT key-ID rotation support, an encrypted local storage driver and Prometheus-style HTTP metrics.
 
 ## Quick start
 
@@ -60,7 +65,7 @@ npm run build
 npm test
 ```
 
-The API test suite uses `apps/api/.env.test` and the `hr_system_test` database. GitHub Actions runs lint, typecheck, build, Prisma migrations, and tests against MySQL 8.4. Phase 4 scope, export-control and account-deactivation evidence is in `test/phase4.test.ts` and doc 20; Phase 5 MFA, privileged-route and saved-preset evidence is in `test/phase5.test.ts` and doc 26.
+The API test suite uses `apps/api/.env.test` and the `hr_system_test` database. GitHub Actions runs lint, typecheck, build, Prisma migrations, and tests against MySQL 8.4. Phase 4 evidence is in `test/phase4.test.ts` and doc 20; Phase 5 MFA, privileged-route and saved-preset evidence is in `test/phase5.test.ts` and doc 26; Phase 6 extension evidence is in `test/phase6.test.ts`.
 
 For operational drills on synthetic data:
 
@@ -104,7 +109,8 @@ See `docs/` for the complete specification pack:
 24. Production Readiness Foundations
 25. Phase 5 Plan
 26. Phase 5 Test Report
+27. Phase 6 Implementation Status
 
 ## Status
 
-Phases 1–5 hardening work is implemented as a synthetic-data demonstration release. Lint, typecheck, build and the full API acceptance suite cover the core workflows, scoped reports, export control, RBAC boundary checks, MFA and saved presets. Production-readiness foundations, the remaining Phase 5 gates and verification evidence are documented in docs 24–26; real staff data must not be used until all go/no-go criteria are met.
+Phases 1–6 are implemented as a synthetic-data demonstration release. Lint, typecheck, build and the full API acceptance suite cover the core workflows, scoped reports, export control, RBAC boundary checks, MFA, saved presets and Phase 6 extension modules. Production-readiness foundations, the remaining go/no-go gates and verification evidence are documented in docs 24–27; real staff data must not be used until all criteria are met.

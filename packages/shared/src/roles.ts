@@ -36,6 +36,31 @@ const PHASE3_SELF_SERVICE: readonly PermissionKey[] = [
   'appraisal.view', 'training.view', 'career.view', 'career.submit',
 ];
 
+const PHASE6_HR_OPERATIONS: readonly PermissionKey[] = [
+  'notification.delivery.view',
+  'compensation.view', 'compensation.manage',
+  'attendance.view', 'attendance.manage', 'attendance.approve',
+  'exit.view', 'exit.manage',
+  'analytics.view',
+  'succession.view', 'succession.manage',
+  'policy.view', 'policy.manage',
+  'export.schedule.view', 'export.schedule.manage',
+];
+
+const PHASE6_HR_READ: readonly PermissionKey[] = [
+  'compensation.view', 'attendance.view', 'exit.view', 'analytics.view',
+  'succession.view', 'policy.view', 'export.schedule.view',
+];
+
+const PHASE6_MANAGER: readonly PermissionKey[] = [
+  'attendance.view', 'attendance.approve', 'exit.view', 'analytics.view',
+  'succession.view', 'policy.view',
+];
+
+const PHASE6_SECURITY: readonly PermissionKey[] = [
+  'notification.delivery.view', 'sso.view', 'sso.manage',
+];
+
 export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
   {
     key: 'SUPER_ADMIN',
@@ -54,6 +79,8 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
       'contract.view', 'contract.manage', 'probation.view', 'probation.manage',
       'onboarding.view', 'onboarding.manage', 'reminder.view',
       ...PHASE3_HR_OPERATIONS,
+      ...PHASE6_HR_OPERATIONS,
+      ...PHASE6_SECURITY,
     ],
   },
   {
@@ -61,14 +88,14 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
     name: 'System Administrator',
     description: 'Technical configuration and account operations. No HR-content access by default.',
     defaultScope: 'INSTITUTION',
-    permissions: ['user.manage'],
+    permissions: ['user.manage', ...PHASE6_SECURITY],
   },
   {
     key: 'SECURITY_ADMIN',
     name: 'Security & Access Administrator',
     description: 'Manages roles, scopes, access reviews and security audit.',
     defaultScope: 'INSTITUTION',
-    permissions: ['user.manage', 'role.manage', 'permission.manage', 'access.delegate', 'audit.view'],
+    permissions: ['user.manage', 'role.manage', 'permission.manage', 'access.delegate', 'audit.view', ...PHASE6_SECURITY],
   },
   {
     key: 'HR_DIRECTOR',
@@ -86,6 +113,8 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
       'contract.view', 'contract.manage', 'probation.view', 'probation.manage',
       'onboarding.view', 'onboarding.manage', 'reminder.view',
       ...PHASE3_HR_OPERATIONS,
+      ...PHASE6_HR_OPERATIONS,
+      'sso.view',
     ],
   },
   {
@@ -104,6 +133,7 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
       'contract.view', 'contract.manage', 'probation.view', 'probation.manage',
       'onboarding.view', 'onboarding.manage', 'reminder.view',
       ...PHASE3_HR_OPERATIONS,
+      ...PHASE6_HR_OPERATIONS,
     ],
   },
   {
@@ -122,6 +152,7 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
       'contract.view', 'contract.manage', 'probation.view', 'probation.manage',
       'onboarding.view', 'onboarding.manage', 'reminder.view',
       ...PHASE3_HR_OFFICER,
+      ...PHASE6_HR_OPERATIONS,
     ],
   },
   {
@@ -140,6 +171,7 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
       'contract.view', 'contract.manage', 'probation.view', 'probation.manage',
       'onboarding.view', 'onboarding.manage', 'reminder.view',
       ...PHASE3_HR_OFFICER,
+      ...PHASE6_HR_OPERATIONS,
     ],
   },
   {
@@ -156,6 +188,8 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
       'contract.view', 'contract.manage', 'probation.view', 'probation.manage',
       'onboarding.view', 'onboarding.manage', 'reminder.view',
       ...PHASE3_HR_READ,
+      ...PHASE6_HR_READ,
+      'compensation.manage',
     ],
   },
   {
@@ -168,6 +202,7 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
       'leave.view', 'leave.approve', 'leave.reject',
       'request.view', 'contract.view', 'probation.view', 'onboarding.view', 'reminder.view',
       ...PHASE3_MANAGER,
+      ...PHASE6_MANAGER,
     ],
   },
   {
@@ -180,6 +215,7 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
       'leave.view', 'leave.approve', 'leave.reject',
       'request.view', 'contract.view', 'probation.view', 'onboarding.view', 'reminder.view',
       ...PHASE3_MANAGER,
+      ...PHASE6_MANAGER,
     ],
   },
   {
@@ -190,6 +226,7 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
     permissions: [
       'employee.view', 'org.view', 'leave.view', 'leave.approve', 'leave.reject', 'request.view', 'onboarding.view',
       ...PHASE3_MANAGER,
+      ...PHASE6_MANAGER,
     ],
   },
   {
@@ -197,7 +234,7 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
     name: 'Internal Auditor',
     description: 'Read-only audit and report review within approved scope.',
     defaultScope: 'INSTITUTION',
-    permissions: ['audit.view', 'report.view'],
+    permissions: ['audit.view', 'report.view', ...PHASE6_HR_READ],
   },
   {
     key: 'EMPLOYEE',
@@ -209,6 +246,7 @@ export const ROLE_CATALOGUE: readonly RoleDefinition[] = [
       'leave.submit', 'leave.view', 'request.submit', 'request.view', 'request.feedback',
       'contract.view', 'probation.view', 'onboarding.view',
       ...PHASE3_SELF_SERVICE,
+      'policy.view',
     ],
   },
   {

@@ -66,6 +66,23 @@ export const PERMISSIONS = [
   { key: 'complaint.assign', module: 'requests', description: 'Assign complaints (Phase 2)' },
   { key: 'complaint.investigate', module: 'requests', description: 'Investigate complaints (Phase 2)' },
   { key: 'complaint.close', module: 'requests', description: 'Close complaints (Phase 2)' },
+  { key: 'notification.delivery.view', module: 'notifications', description: 'View notification delivery status and retry history (Phase 6)' },
+  { key: 'compensation.view', module: 'compensation', description: 'View compensation records within scope (Phase 6)' },
+  { key: 'compensation.manage', module: 'compensation', description: 'Create and update compensation records (Phase 6)' },
+  { key: 'attendance.view', module: 'attendance', description: 'View attendance exceptions within scope (Phase 6)' },
+  { key: 'attendance.manage', module: 'attendance', description: 'Record attendance exceptions (Phase 6)' },
+  { key: 'attendance.approve', module: 'attendance', description: 'Approve or reject attendance exceptions (Phase 6)' },
+  { key: 'exit.view', module: 'exit', description: 'View exit clearance and asset return records (Phase 6)' },
+  { key: 'exit.manage', module: 'exit', description: 'Manage exit clearance, tasks and asset returns (Phase 6)' },
+  { key: 'analytics.view', module: 'analytics', description: 'View workforce analytics and forecasts (Phase 6)' },
+  { key: 'succession.view', module: 'succession', description: 'View succession plans within scope (Phase 6)' },
+  { key: 'succession.manage', module: 'succession', description: 'Manage succession plans (Phase 6)' },
+  { key: 'policy.view', module: 'policy', description: 'View published HR policies (Phase 6)' },
+  { key: 'policy.manage', module: 'policy', description: 'Draft, publish and archive HR policies (Phase 6)' },
+  { key: 'export.schedule.view', module: 'exports', description: 'View scheduled exports (Phase 6)' },
+  { key: 'export.schedule.manage', module: 'exports', description: 'Create and manage scheduled exports (Phase 6)' },
+  { key: 'sso.view', module: 'sso', description: 'View SSO connection status and identity links (Phase 6)' },
+  { key: 'sso.manage', module: 'sso', description: 'Configure SSO connections and deprovisioning rules (Phase 6)' },
 ] as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[number]['key'];

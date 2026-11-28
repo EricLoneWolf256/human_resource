@@ -83,5 +83,6 @@ export function generateRecoveryCodes(count = 8): string[] {
 }
 
 export function hashRecoveryCode(code: string): string {
-  return createHash('sha256').update(`${code}:${config.JWT_SECRET}`).digest('hex');
+  const pepper = config.MFA_RECOVERY_PEPPER ?? config.JWT_SECRET;
+  return createHash('sha256').update(`${code}:${pepper}`).digest('hex');
 }

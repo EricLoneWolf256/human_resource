@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { RequestHandler } from 'express';
 import { config } from './config.js';
+import { recordHttpMetric } from './metrics.js';
 
 type LogFields = Record<string, unknown>;
 
@@ -13,6 +14,7 @@ export const requestLogger: RequestHandler = (req, res, next) => {
   const requestId = randomUUID();
   const startedAt = Date.now();
   res.on('finish', () => {
+    recordHttpMetric(req, res, Date.now() - startedAt);
     logEvent('http.request', {
       requestId,
       method: req.method,

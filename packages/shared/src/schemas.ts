@@ -2,6 +2,9 @@ import { z } from 'zod';
 import {
   APPLICATION_STATUSES,
   APPRAISAL_CYCLE_STATUSES,
+  ASSET_RETURN_STATUSES,
+  ATTENDANCE_EXCEPTION_STATUSES,
+  ATTENDANCE_EXCEPTION_TYPES,
   APPRAISAL_STATUSES,
   APPRAISAL_TEMPLATE_TYPES,
   ASSIGNMENT_TYPES,
@@ -9,21 +12,33 @@ import {
   CAREER_CASE_TYPES,
   CHANGE_REQUEST_FIELDS,
   CHANGE_REQUEST_STATUSES,
+  COMPENSATION_STATUSES,
+  COMPENSATION_TYPES,
   CONTRACT_RENEWAL_STATUSES,
   CONTRACT_STATUSES,
   CONTRACT_TYPES,
+  DEPROVISIONING_TRIGGERS,
+  DELIVERY_STATUSES,
   DOCUMENT_CATEGORIES,
   DOCUMENT_STATUSES,
   EMPLOYMENT_STATUSES,
   EMPLOYMENT_TYPES,
+  EXIT_CLEARANCE_STATUSES,
+  EXIT_TASK_STATUSES,
+  EXIT_TASK_TYPES,
+  EXPORT_FORMATS,
+  EXPORT_FREQUENCIES,
   GENDERS,
   HR_REQUEST_CATEGORIES,
   HR_REQUEST_STATUSES,
   LEAVE_REQUEST_STATUSES,
+  NOTIFICATION_CHANNELS,
+  NOTIFICATION_DIGEST_FREQUENCIES,
   NOTIFICATION_PRIORITIES,
   ONBOARDING_TASK_STATUSES,
   ORG_UNIT_TYPES,
   PANEL_ROLES,
+  POLICY_STATUSES,
   POSITION_STATUSES,
   PROBATION_OUTCOMES,
   REQUISITION_STATUSES,
@@ -31,8 +46,12 @@ import {
   SCOPE_TYPES,
   SCORECARD_RECOMMENDATIONS,
   SENSITIVITY_LEVELS,
+  SSO_CONNECTION_STATUSES,
+  SSO_PROVIDERS,
   STAFF_NUMBER_HINT,
   STAFF_NUMBER_PATTERN,
+  SUCCESSION_READINESS,
+  SUCCESSION_RISKS,
   TRAINING_COURSE_CATEGORIES,
   TRAINING_REQUEST_STATUSES,
   UNIT_SCOPES,
@@ -901,6 +920,243 @@ export const careerCaseQuerySchema = paginationSchema.extend({
   employeeId: uuid.optional(),
 });
 
+export const notificationPreferenceUpdateSchema = z.object({
+  emailEnabled: z.boolean(),
+  smsEnabled: z.boolean(),
+  inAppEnabled: z.boolean(),
+  webhookEnabled: z.boolean(),
+  digestFrequency: z.enum(NOTIFICATION_DIGEST_FREQUENCIES),
+});
+
+export const notificationTestSchema = z.object({
+  channel: z.enum(NOTIFICATION_CHANNELS),
+  recipient: z.string().trim().min(1).max(254),
+  subject: z.string().trim().min(1).max(120),
+  message: z.string().trim().min(1).max(2000),
+});
+
+export const notificationDeliveryQuerySchema = paginationSchema.extend({
+  channel: z.enum(NOTIFICATION_CHANNELS).optional(),
+  status: z.enum(DELIVERY_STATUSES).optional(),
+  from: dateOnly.optional(),
+  to: dateOnly.optional(),
+});
+
+const moneyAmount = z.number().positive().max(1_000_000_000);
+
+export const compensationRecordCreateSchema = z
+  .object({
+    employeeId: uuid,
+    componentType: z.enum(COMPENSATION_TYPES),
+    currency: z.string().trim().length(3).toUpperCase(),
+    amount: moneyAmount,
+    effectiveDate: dateOnly,
+    endDate: dateOnly.optional().nullable(),
+    status: z.enum(COMPENSATION_STATUSES).default('DRAFT'),
+    note: optionalText(1000),
+  })
+  .superRefine((value, ctx) => {
+    if (value.endDate && value.endDate < value.effectiveDate) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['endDate'], message: 'endDate must be on or after effectiveDate' });
+    }
+  });
+
+export const compensationRecordUpdateSchema = z
+  .object({
+    componentType: z.enum(COMPENSATION_TYPES).optional(),
+    currency: z.string().trim().length(3).toUpperCase().optional(),
+    amount: moneyAmount.optional(),
+    effectiveDate: dateOnly.optional(),
+    endDate: dateOnly.optional().nullable(),
+    status: z.enum(COMPENSATION_STATUSES).optional(),
+    note: optionalText(1000),
+  });
+
+export const compensationQuerySchema = paginationSchema.extend({
+  employeeId: uuid.optional(),
+  componentType: z.enum(COMPENSATION_TYPES).optional(),
+  status: z.enum(COMPENSATION_STATUSES).optional(),
+  from: dateOnly.optional(),
+  to: dateOnly.optional(),
+});
+
+export const attendanceExceptionCreateSchema = z.object({
+  employeeId: uuid,
+  exceptionType: z.enum(ATTENDANCE_EXCEPTION_TYPES),
+  occurredAt: z.string().datetime(),
+  reason: z.string().trim().min(3).max(1000),
+});
+
+export const attendanceExceptionDecisionSchema = z.object({
+  decision: z.enum(ATTENDANCE_EXCEPTION_STATUSES).refine((value) => value !== 'PENDING', {
+    message: 'decision must be APPROVED or REJECTED',
+  }),
+  note: optionalText(500),
+});
+
+export const attendanceExceptionQuerySchema = paginationSchema.extend({
+  employeeId: uuid.optional(),
+  exceptionType: z.enum(ATTENDANCE_EXCEPTION_TYPES).optional(),
+  status: z.enum(ATTENDANCE_EXCEPTION_STATUSES).optional(),
+  from: dateOnly.optional(),
+  to: dateOnly.optional(),
+});
+
+export const exitClearanceCreateSchema = z.object({
+  employeeId: uuid,
+  lastWorkingDay: dateOnly,
+  note: optionalText(1000),
+});
+
+export const exitTaskCreateSchema = z.object({
+  clearanceId: uuid,
+  taskType: z.enum(EXIT_TASK_TYPES),
+  ownerUserId: uuid.optional().nullable(),
+  note: optionalText(1000),
+});
+
+export const exitTaskUpdateSchema = z.object({
+  status: z.enum(EXIT_TASK_STATUSES),
+  note: optionalText(1000),
+});
+
+export const assetReturnCreateSchema = z.object({
+  employeeId: uuid,
+  assetTag: z.string().trim().min(2).max(64),
+  assetName: z.string().trim().min(1).max(120),
+  note: optionalText(1000),
+});
+
+export const assetReturnUpdateSchema = z.object({
+  status: z.enum(ASSET_RETURN_STATUSES),
+  note: optionalText(1000),
+});
+
+export const exitClearanceQuerySchema = paginationSchema.extend({
+  employeeId: uuid.optional(),
+  status: z.enum(EXIT_CLEARANCE_STATUSES).optional(),
+});
+
+export const workforceForecastQuerySchema = z.object({
+  horizonMonths: z.coerce.number().int().min(1).max(24).default(6),
+  unitId: uuid.optional(),
+});
+
+export const successionPlanCreateSchema = z.object({
+  positionId: uuid,
+  employeeId: uuid,
+  readiness: z.enum(SUCCESSION_READINESS),
+  risk: z.enum(SUCCESSION_RISKS),
+  note: optionalText(2000),
+});
+
+export const successionPlanUpdateSchema = z.object({
+  readiness: z.enum(SUCCESSION_READINESS).optional(),
+  risk: z.enum(SUCCESSION_RISKS).optional(),
+  note: optionalText(2000),
+  status: z.enum(['ACTIVE', 'ARCHIVED']).optional(),
+});
+
+export const successionPlanQuerySchema = paginationSchema.extend({
+  positionId: uuid.optional(),
+  employeeId: uuid.optional(),
+  readiness: z.enum(SUCCESSION_READINESS).optional(),
+  status: z.enum(['ACTIVE', 'ARCHIVED']).optional(),
+});
+
+export const policyDocumentCreateSchema = z.object({
+  title: z.string().trim().min(2).max(200),
+  category: z.string().trim().min(2).max(80),
+  body: z.string().trim().min(10).max(100_000),
+  version: z.string().trim().min(1).max(30),
+  status: z.enum(POLICY_STATUSES).default('DRAFT'),
+});
+
+export const policyDocumentUpdateSchema = z.object({
+  title: z.string().trim().min(2).max(200).optional(),
+  category: z.string().trim().min(2).max(80).optional(),
+  body: z.string().trim().min(10).max(100_000).optional(),
+  version: z.string().trim().min(1).max(30).optional(),
+  status: z.enum(POLICY_STATUSES).optional(),
+});
+
+export const policyDocumentQuerySchema = paginationSchema.extend({
+  status: z.enum(POLICY_STATUSES).optional(),
+  category: z.string().trim().max(80).optional(),
+  search: z.string().trim().max(200).optional(),
+});
+
+export const scheduledExportCreateSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  reportType: z.string().trim().min(2).max(60),
+  format: z.enum(EXPORT_FORMATS),
+  frequency: z.enum(EXPORT_FREQUENCIES),
+  nextRunAt: z.string().datetime(),
+  recipientEmails: z.array(z.string().trim().email()).min(1).max(20),
+  enabled: z.boolean().default(true),
+});
+
+export const scheduledExportUpdateSchema = z.object({
+  name: z.string().trim().min(2).max(120).optional(),
+  reportType: z.string().trim().min(2).max(60).optional(),
+  format: z.enum(EXPORT_FORMATS).optional(),
+  frequency: z.enum(EXPORT_FREQUENCIES).optional(),
+  nextRunAt: z.string().datetime().optional(),
+  recipientEmails: z.array(z.string().trim().email()).min(1).max(20).optional(),
+  enabled: z.boolean().optional(),
+});
+
+export const scheduledExportQuerySchema = paginationSchema.extend({
+  enabled: z.enum(['true', 'false']).optional(),
+});
+
+export const ssoConnectionCreateSchema = z.object({
+  provider: z.enum(SSO_PROVIDERS),
+  displayName: z.string().trim().min(2).max(120),
+  metadataUrl: z.string().url().max(500),
+  clientId: z.string().trim().min(1).max(254),
+  issuer: z.string().trim().min(1).max(254),
+  jwksUrl: z.string().url().max(500).optional().nullable(),
+  scopes: z.string().trim().max(500).optional().nullable(),
+  secretReference: z.string().trim().min(1).max(254),
+  status: z.enum(SSO_CONNECTION_STATUSES).default('DRAFT'),
+});
+
+export const ssoConnectionUpdateSchema = z.object({
+  displayName: z.string().trim().min(2).max(120).optional(),
+  metadataUrl: z.string().url().max(500).optional(),
+  clientId: z.string().trim().min(1).max(254).optional(),
+  issuer: z.string().trim().min(1).max(254).optional(),
+  jwksUrl: z.string().url().max(500).optional().nullable(),
+  scopes: z.string().trim().max(500).optional().nullable(),
+  secretReference: z.string().trim().min(1).max(254).optional(),
+  status: z.enum(SSO_CONNECTION_STATUSES).optional(),
+});
+
+export const ssoConnectionQuerySchema = paginationSchema.extend({
+  provider: z.enum(SSO_PROVIDERS).optional(),
+  status: z.enum(SSO_CONNECTION_STATUSES).optional(),
+});
+
+export const ssoIdentityLinkCreateSchema = z.object({
+  userId: uuid,
+  connectionId: uuid,
+  externalSubject: z.string().trim().min(1).max(254),
+});
+
+export const deprovisioningRuleCreateSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  trigger: z.enum(DEPROVISIONING_TRIGGERS),
+  revokeSessions: z.boolean().default(true),
+  revokeSsoLinks: z.boolean().default(true),
+  note: optionalText(1000),
+});
+
+export const deprovisionRequestSchema = z.object({
+  userId: uuid,
+  reason: z.string().trim().min(3).max(500),
+});
+
 export const reportQuerySchema = z
   .object({
     from: dateOnly.optional(),
@@ -1000,3 +1256,34 @@ export type CareerProgressInput = z.infer<typeof careerProgressSchema>;
 export type CareerDecisionInput = z.infer<typeof careerDecisionSchema>;
 export type ReportQuery = z.infer<typeof reportQuerySchema>;
 export type ReportPresetCreateInput = z.infer<typeof reportPresetCreateSchema>;
+export type NotificationPreferenceUpdateInput = z.infer<typeof notificationPreferenceUpdateSchema>;
+export type NotificationTestInput = z.infer<typeof notificationTestSchema>;
+export type NotificationDeliveryQuery = z.infer<typeof notificationDeliveryQuerySchema>;
+export type CompensationRecordCreateInput = z.infer<typeof compensationRecordCreateSchema>;
+export type CompensationRecordUpdateInput = z.infer<typeof compensationRecordUpdateSchema>;
+export type CompensationQuery = z.infer<typeof compensationQuerySchema>;
+export type AttendanceExceptionCreateInput = z.infer<typeof attendanceExceptionCreateSchema>;
+export type AttendanceExceptionDecisionInput = z.infer<typeof attendanceExceptionDecisionSchema>;
+export type AttendanceExceptionQuery = z.infer<typeof attendanceExceptionQuerySchema>;
+export type ExitClearanceCreateInput = z.infer<typeof exitClearanceCreateSchema>;
+export type ExitTaskCreateInput = z.infer<typeof exitTaskCreateSchema>;
+export type ExitTaskUpdateInput = z.infer<typeof exitTaskUpdateSchema>;
+export type AssetReturnCreateInput = z.infer<typeof assetReturnCreateSchema>;
+export type AssetReturnUpdateInput = z.infer<typeof assetReturnUpdateSchema>;
+export type ExitClearanceQuery = z.infer<typeof exitClearanceQuerySchema>;
+export type WorkforceForecastQuery = z.infer<typeof workforceForecastQuerySchema>;
+export type SuccessionPlanCreateInput = z.infer<typeof successionPlanCreateSchema>;
+export type SuccessionPlanUpdateInput = z.infer<typeof successionPlanUpdateSchema>;
+export type SuccessionPlanQuery = z.infer<typeof successionPlanQuerySchema>;
+export type PolicyDocumentCreateInput = z.infer<typeof policyDocumentCreateSchema>;
+export type PolicyDocumentUpdateInput = z.infer<typeof policyDocumentUpdateSchema>;
+export type PolicyDocumentQuery = z.infer<typeof policyDocumentQuerySchema>;
+export type ScheduledExportCreateInput = z.infer<typeof scheduledExportCreateSchema>;
+export type ScheduledExportUpdateInput = z.infer<typeof scheduledExportUpdateSchema>;
+export type ScheduledExportQuery = z.infer<typeof scheduledExportQuerySchema>;
+export type SsoConnectionCreateInput = z.infer<typeof ssoConnectionCreateSchema>;
+export type SsoConnectionUpdateInput = z.infer<typeof ssoConnectionUpdateSchema>;
+export type SsoConnectionQuery = z.infer<typeof ssoConnectionQuerySchema>;
+export type SsoIdentityLinkCreateInput = z.infer<typeof ssoIdentityLinkCreateSchema>;
+export type DeprovisioningRuleCreateInput = z.infer<typeof deprovisioningRuleCreateSchema>;
+export type DeprovisionRequestInput = z.infer<typeof deprovisionRequestSchema>;

@@ -298,3 +298,67 @@ export const CAREER_CASE_TRANSITIONS: Record<CareerCaseStatus, readonly CareerCa
 export function isCareerTransitionAllowed(from: CareerCaseStatus, to: CareerCaseStatus): boolean {
   return CAREER_CASE_TRANSITIONS[from].includes(to);
 }
+
+export const NOTIFICATION_CHANNELS = ['IN_APP', 'EMAIL', 'SMS', 'WEBHOOK'] as const;
+export type NotificationChannel = (typeof NOTIFICATION_CHANNELS)[number];
+
+export const NOTIFICATION_DIGEST_FREQUENCIES = ['OFF', 'DAILY', 'WEEKLY'] as const;
+export type NotificationDigestFrequency = (typeof NOTIFICATION_DIGEST_FREQUENCIES)[number];
+
+export const DELIVERY_STATUSES = ['PENDING', 'SENT', 'FAILED', 'SKIPPED'] as const;
+export type DeliveryStatus = (typeof DELIVERY_STATUSES)[number];
+
+export const COMPENSATION_TYPES = ['SALARY', 'ALLOWANCE', 'BONUS', 'DEDUCTION', 'BENEFIT'] as const;
+export type CompensationType = (typeof COMPENSATION_TYPES)[number];
+
+export const COMPENSATION_STATUSES = ['DRAFT', 'ACTIVE', 'ARCHIVED'] as const;
+export type CompensationStatus = (typeof COMPENSATION_STATUSES)[number];
+
+export const ATTENDANCE_EXCEPTION_TYPES = [
+  'MISSING_CLOCK_IN', 'MISSING_CLOCK_OUT', 'LATE', 'EARLY_DEPARTURE', 'OVERTIME', 'OFFSITE',
+] as const;
+export type AttendanceExceptionType = (typeof ATTENDANCE_EXCEPTION_TYPES)[number];
+
+export const ATTENDANCE_EXCEPTION_STATUSES = ['PENDING', 'APPROVED', 'REJECTED'] as const;
+export type AttendanceExceptionStatus = (typeof ATTENDANCE_EXCEPTION_STATUSES)[number];
+
+export const EXIT_CLEARANCE_STATUSES = ['IN_PROGRESS', 'COMPLETED', 'CANCELLED'] as const;
+export type ExitClearanceStatus = (typeof EXIT_CLEARANCE_STATUSES)[number];
+
+export const EXIT_TASK_TYPES = [
+  'ASSET_RETURN', 'ACCESS_REVOKE', 'FINAL_PAY', 'RECORDS_HANDOVER', 'EXIT_INTERVIEW',
+] as const;
+export type ExitTaskType = (typeof EXIT_TASK_TYPES)[number];
+
+export const EXIT_TASK_STATUSES = ['PENDING', 'COMPLETED', 'BLOCKED'] as const;
+export type ExitTaskStatus = (typeof EXIT_TASK_STATUSES)[number];
+
+export const ASSET_RETURN_STATUSES = ['PENDING', 'RETURNED', 'DAMAGED', 'LOST'] as const;
+export type AssetReturnStatus = (typeof ASSET_RETURN_STATUSES)[number];
+
+export const SUCCESSION_READINESS = ['READY_NOW', 'READY_IN_1_YEAR', 'READY_IN_2_YEARS', 'DEVELOPING'] as const;
+export type SuccessionReadiness = (typeof SUCCESSION_READINESS)[number];
+
+export const SUCCESSION_RISKS = ['LOW', 'MEDIUM', 'HIGH'] as const;
+export type SuccessionRisk = (typeof SUCCESSION_RISKS)[number];
+
+export const POLICY_STATUSES = ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const;
+export type PolicyStatus = (typeof POLICY_STATUSES)[number];
+
+export const EXPORT_FORMATS = ['CSV', 'JSON'] as const;
+export type ExportFormat = (typeof EXPORT_FORMATS)[number];
+
+export const EXPORT_FREQUENCIES = ['DAILY', 'WEEKLY', 'MONTHLY'] as const;
+export type ExportFrequency = (typeof EXPORT_FREQUENCIES)[number];
+
+export const SSO_PROVIDERS = ['OIDC', 'SAML'] as const;
+export type SsoProvider = (typeof SSO_PROVIDERS)[number];
+
+export const SSO_CONNECTION_STATUSES = ['DRAFT', 'ACTIVE', 'DISABLED'] as const;
+export type SsoConnectionStatus = (typeof SSO_CONNECTION_STATUSES)[number];
+
+export const SSO_LINK_STATUSES = ['ACTIVE', 'REVOKED'] as const;
+export type SsoLinkStatus = (typeof SSO_LINK_STATUSES)[number];
+
+export const DEPROVISIONING_TRIGGERS = ['DEACTIVATED', 'SUSPENDED', 'TERMINATED'] as const;
+export type DeprovisioningTrigger = (typeof DEPROVISIONING_TRIGGERS)[number];

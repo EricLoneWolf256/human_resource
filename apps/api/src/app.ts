@@ -27,6 +27,15 @@ import performanceRouter from './performance/routes.js';
 import trainingRouter from './training/routes.js';
 import careerRouter from './career/routes.js';
 import reportsRouter from './reports/routes.js';
+import compensationRouter from './compensation/routes.js';
+import attendanceRouter from './attendance/routes.js';
+import exitRouter from './exit/routes.js';
+import analyticsRouter from './analytics/routes.js';
+import successionRouter from './succession/routes.js';
+import policyRouter from './policy/routes.js';
+import exportsRouter from './exports/routes.js';
+import ssoRouter from './sso/routes.js';
+import { renderMetrics } from './metrics.js';
 
 export function createApp() {
   const app = express();
@@ -72,6 +81,12 @@ export function createApp() {
     }),
   );
 
+  if (config.METRICS_ENABLED === 'true') {
+    app.get(config.METRICS_PATH, (_req, res) => {
+      res.type('text/plain; version=0.0.4').send(renderMetrics());
+    });
+  }
+
   const publicApiPaths = new Set([
     '/auth/login',
     '/auth/refresh',
@@ -96,7 +111,10 @@ export function createApp() {
     next();
   });
 
-  const privilegedPermissions = ['user.manage', 'role.manage', 'audit.view', 'access.delegate', 'report.export'];
+  const privilegedPermissions = [
+    'user.manage', 'role.manage', 'audit.view', 'access.delegate', 'report.export',
+    'compensation.manage', 'export.schedule.manage', 'sso.manage',
+  ];
   const mfaExemptPaths = new Set([
     '/auth/me',
     '/auth/logout',
@@ -140,6 +158,14 @@ export function createApp() {
   app.use('/api/training', trainingRouter);
   app.use('/api/career', careerRouter);
   app.use('/api/reports', reportsRouter);
+  app.use('/api/compensation', compensationRouter);
+  app.use('/api/attendance', attendanceRouter);
+  app.use('/api/exit', exitRouter);
+  app.use('/api/analytics', analyticsRouter);
+  app.use('/api/succession', successionRouter);
+  app.use('/api/policy', policyRouter);
+  app.use('/api/exports', exportsRouter);
+  app.use('/api/sso', ssoRouter);
   app.use('/api', auditRouter);
 
   app.use('/api', (_req, _res, next) => next(notFound('Endpoint not found')));

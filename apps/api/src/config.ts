@@ -34,9 +34,16 @@ const schema = z
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     CORS_ORIGIN: corsOriginSchema.default('http://localhost:5173'),
     JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+    JWT_ACTIVE_KEY_ID: z.string().trim().min(1).max(64).default('primary'),
+    JWT_PREVIOUS_KEYS: z.string().max(8000).default(''),
+    MFA_RECOVERY_PEPPER: z.string().min(32).optional(),
     ACCESS_TOKEN_TTL: z.string().min(1).default('15m'),
     REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).default(7),
     STORAGE_DIR: z.string().min(1).default('./storage/private'),
+    STORAGE_DRIVER: z.enum(['local', 'local-encrypted']).default('local'),
+    STORAGE_ENCRYPTION_KEY: z.string().regex(/^[a-fA-F0-9]{64}$/).optional(),
+    METRICS_ENABLED: z.enum(['true', 'false']).default('false'),
+    METRICS_PATH: z.string().regex(/^\/[\w\-/]+$/).default('/api/metrics'),
     DEMO_SEED_PASSWORD: z.string().min(1).default('Demo#Pass123'),
     ALLOW_DEMO_SEED: z
       .enum(['true', 'false'])
@@ -96,6 +103,20 @@ const schema = z
         code: 'custom',
         path: ['TRUST_PROXY'],
         message: 'TRUST_PROXY must be loopback in production behind a trusted reverse proxy',
+      });
+    }
+    if (data.STORAGE_DRIVER === 'local-encrypted' && !data.STORAGE_ENCRYPTION_KEY) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['STORAGE_ENCRYPTION_KEY'],
+        message: 'STORAGE_ENCRYPTION_KEY is required when STORAGE_DRIVER is local-encrypted',
+      });
+    }
+    if (data.METRICS_ENABLED === 'true' && data.METRICS_PATH === '/api/health') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['METRICS_PATH'],
+        message: 'METRICS_PATH must not replace a health endpoint',
       });
     }
   });

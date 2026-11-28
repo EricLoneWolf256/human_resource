@@ -3,26 +3,41 @@ import type {
   AppraisalCycleStatus,
   AppraisalStatus,
   AppraisalTemplateType,
+  AssetReturnStatus,
   AssignmentType,
+  AttendanceExceptionStatus,
+  AttendanceExceptionType,
   CareerCaseStatus,
   CareerCaseType,
   ChangeRequestStatus,
+  CompensationStatus,
+  CompensationType,
   ContractRenewalStatus,
   ContractStatus,
   ContractType,
+  DeliveryStatus,
+  DeprovisioningTrigger,
   DelegationStatus,
   DocumentCategory,
   DocumentStatus,
   EmploymentStatus,
   EmploymentType,
+  ExitClearanceStatus,
+  ExitTaskStatus,
+  ExitTaskType,
+  ExportFormat,
+  ExportFrequency,
   HrRequestCategory,
   HrRequestStatus,
   LeaveRequestStatus,
+  NotificationChannel,
+  NotificationDigestFrequency,
   NotificationPriority,
   OnboardingStatus,
   OnboardingTaskStatus,
   OrgUnitType,
   PanelRole,
+  PolicyStatus,
   PositionStatus,
   ProbationOutcome,
   ProfileStatus,
@@ -32,6 +47,11 @@ import type {
   ScopeType,
   ScorecardRecommendation,
   SensitivityLevel,
+  SsoConnectionStatus,
+  SsoLinkStatus,
+  SsoProvider,
+  SuccessionReadiness,
+  SuccessionRisk,
   TrainingCourseCategory,
   TrainingRequestStatus,
   UnitStatus,
@@ -872,6 +892,199 @@ export interface CareerCaseDto {
   events: CareerCaseEventDto[];
 }
 
+export interface NotificationPreferenceDto {
+  userId: string;
+  emailEnabled: boolean;
+  smsEnabled: boolean;
+  inAppEnabled: boolean;
+  webhookEnabled: boolean;
+  digestFrequency: NotificationDigestFrequency;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NotificationDeliveryDto {
+  id: string;
+  notificationId: string | null;
+  channel: NotificationChannel;
+  status: DeliveryStatus;
+  recipient: string;
+  subject: string;
+  providerMessageId: string | null;
+  error: string | null;
+  attemptCount: number;
+  createdAt: string;
+  sentAt: string | null;
+}
+
+export interface CompensationRecordDto {
+  id: string;
+  employeeId: string;
+  componentType: CompensationType;
+  currency: string;
+  amount: number;
+  effectiveDate: string;
+  endDate: string | null;
+  status: CompensationStatus;
+  note: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AttendanceExceptionDto {
+  id: string;
+  employeeId: string;
+  exceptionType: AttendanceExceptionType;
+  occurredAt: string;
+  reason: string;
+  status: AttendanceExceptionStatus;
+  decidedByUserId: string | null;
+  decidedAt: string | null;
+  decisionNote: string | null;
+  createdByUserId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ExitTaskDto {
+  id: string;
+  clearanceId: string;
+  taskType: ExitTaskType;
+  status: ExitTaskStatus;
+  ownerUserId: string | null;
+  note: string | null;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ExitClearanceDto {
+  id: string;
+  employeeId: string;
+  lastWorkingDay: string;
+  status: ExitClearanceStatus;
+  note: string | null;
+  initiatedByUserId: string;
+  completedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  tasks: ExitTaskDto[];
+}
+
+export interface AssetReturnDto {
+  id: string;
+  employeeId: string;
+  assetTag: string;
+  assetName: string;
+  status: AssetReturnStatus;
+  note: string | null;
+  returnedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface WorkforceForecastDto {
+  generatedAt: string;
+  horizonMonths: number;
+  unitId: string | null;
+  unitName: string | null;
+  currentHeadcount: number;
+  projectedHeadcount: number;
+  changePercent: number;
+  snapshotId: string;
+  byUnit: Array<{
+    unitId: string;
+    unitName: string;
+    currentHeadcount: number;
+    projectedHeadcount: number;
+  }>;
+}
+
+export interface SuccessionPlanDto {
+  id: string;
+  positionId: string;
+  employeeId: string;
+  readiness: SuccessionReadiness;
+  risk: SuccessionRisk;
+  note: string | null;
+  status: 'ACTIVE' | 'ARCHIVED';
+  createdByUserId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PolicyDocumentDto {
+  id: string;
+  title: string;
+  category: string;
+  version: string;
+  status: PolicyStatus;
+  publishedAt: string | null;
+  createdByUserId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ScheduledExportDto {
+  id: string;
+  name: string;
+  reportType: string;
+  format: ExportFormat;
+  frequency: ExportFrequency;
+  nextRunAt: string;
+  recipientEmails: string[];
+  enabled: boolean;
+  lastRunAt: string | null;
+  lastStatus: 'PENDING' | 'SUCCESS' | 'FAILED';
+  createdByUserId: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SsoConnectionDto {
+  id: string;
+  provider: SsoProvider;
+  displayName: string;
+  metadataUrl: string;
+  clientId: string;
+  issuer: string;
+  jwksUrl: string | null;
+  scopes: string | null;
+  secretConfigured: boolean;
+  status: SsoConnectionStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface SsoIdentityLinkDto {
+  id: string;
+  userId: string;
+  connectionId: string;
+  externalSubject: string;
+  status: SsoLinkStatus;
+  linkedAt: string;
+  revokedAt: string | null;
+}
+
+export interface DeprovisioningRuleDto {
+  id: string;
+  name: string;
+  trigger: DeprovisioningTrigger;
+  revokeSessions: boolean;
+  revokeSsoLinks: boolean;
+  note: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DeprovisionResultDto {
+  userId: string;
+  sessionsRevoked: number;
+  ssoLinksRevoked: number;
+  notificationPreferencesDisabled: boolean;
+  reason: string;
+}
+
 export const ERROR_CODES = {
   VALIDATION_ERROR: 'VALIDATION_ERROR',
   UNAUTHORIZED: 'UNAUTHORIZED',
@@ -886,5 +1099,6 @@ export const ERROR_CODES = {
   CONFLICT: 'CONFLICT',
   RATE_LIMITED: 'RATE_LIMITED',
   INVALID_TRANSITION: 'INVALID_TRANSITION',
+  INTEGRATION_ERROR: 'INTEGRATION_ERROR',
   INTERNAL: 'INTERNAL',
 } as const;

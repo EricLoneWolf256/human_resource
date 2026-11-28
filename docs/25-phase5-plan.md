@@ -18,7 +18,7 @@ Phase 5 turns the Phase 4 synthetic-data release into a production-ready platfor
 - **Transport and operations:** HTTPS/HSTS reverse-proxy template, liveness/readiness endpoints and structured JSON API logs.
 - **Advanced analytics starter:** per-user saved report filters with create, apply and delete flows.
 
-Still open before real data: secret-manager injection and key rotation, encrypted object storage, advisory remediation and blocking scans, metrics/alerts, certificate lifecycle operations, institutional privacy approvals and the remaining extension workstreams below.
+Phase 6 delivered JWT key rotation support, a storage adapter with encrypted local mode, a metrics endpoint and the notification/compensation/attendance/exit/analytics/SSO foundations below. Still open before real data: secret-manager injection, production object-storage integration, advisory remediation and blocking scans, alert ownership, certificate lifecycle operations and institutional privacy approvals.
 
 ## Workstream 1 — Production readiness gate
 
@@ -178,3 +178,16 @@ Priority: low.
 - At least one major extension workflow is implemented, tested and demonstrated with synthetic data.
 - Documentation includes updated architecture, security review, runbook, user guide and backlog.
 - Full lint, typecheck, build, API test and restore-drill evidence are recorded.
+
+## Phase 6 implementation status
+
+| Workstream | Status | Evidence |
+| --- | --- | --- |
+| Production readiness gate | Partial | JWT key IDs, encrypted local storage driver, metrics endpoint and audit coverage implemented; secret manager, object storage, blocking scans and alert ownership remain open |
+| Notification channels | Foundation delivered | Preferences, simulated delivery, delivery status and admin visibility; external providers, templates and retry workers remain open |
+| Payroll and compensation | Foundation delivered | Dedicated permissions, scoped compensation records, effective dates and audits; payroll integration/reconciliation remain policy-dependent |
+| SSO and identity integration | Foundation delivered | Connection config, identity links, deprovisioning rules and revocation; real IdP flows and role-mapping assertions remain open |
+| Attendance and biometrics | Exception workflow delivered | Attendance exceptions with manager review; no biometric data is stored and device integration remains privacy-gated |
+| Advanced analytics | Foundation delivered | Forecast snapshots, succession plans, published-policy search and scheduled exports with simulated runs |
+
+See doc 27 for verification evidence and the remaining real-data gates.
